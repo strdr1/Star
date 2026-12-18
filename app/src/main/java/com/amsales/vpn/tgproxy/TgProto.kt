@@ -50,6 +50,50 @@ object TgProto {
         4 to "149.154.167.220",
     )
 
+    /**
+     * Общий пул CF-доменов из tg-ws-proxy 1.12 (Flowseal): за Cloudflare стоят
+     * kws<DC>.<домен> → Telegram. Запасной путь, если наш воркер упёрся в лимит
+     * Cloudflare или недоступен. Домены хранятся закодированными, как у авторов.
+     */
+    private val CF_PROXY_ENC = listOf(
+        "virkgj.com",
+        "vmmzovy.com",
+        "mkuosckvso.com",
+        "zaewayzmplad.com",
+        "twdmbzcm.com",
+        "awzwsldi.com",
+        "clngqrflngqin.com",
+        "tjacxbqtj.com",
+        "bxaxtxmrw.com",
+        "dmohrsgmohcrwb.com",
+        "vwbmtmoi.com",
+        "khgrre.com",
+        "ulihssf.com",
+        "tmhqsdqmfpmk.com",
+        "xwuwoqbm.com",
+        "orgcnunpj.com",
+        "zhkuldz.com",
+        "zypoljnslxa.com",
+        "efabnxaowuzs.com",
+        "zaftuzsftqdq.com",
+    )
+
+    private fun decodeCfDomain(s: String): String {
+        if (!s.endsWith(".com")) return s
+        val p = s.dropLast(4)
+        val n = p.count { it.isLetter() }
+        val sb = StringBuilder()
+        for (c in p) {
+            if (c.isLetter()) {
+                val base = if (c > '`') 97 else 65
+                sb.append(((((c.code - base - n) % 26) + 26) % 26 + base).toChar())
+            } else sb.append(c)
+        }
+        return sb.toString() + ".co.uk"
+    }
+
+    val CF_PROXY_DOMAINS: List<String> = CF_PROXY_ENC.map { decodeCfDomain(it) }
+
     fun ByteArray.startsWith(prefix: ByteArray): Boolean {
         if (size < prefix.size) return false
         for (i in prefix.indices) if (this[i] != prefix[i]) return false

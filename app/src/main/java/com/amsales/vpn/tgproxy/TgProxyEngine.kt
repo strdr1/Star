@@ -39,6 +39,8 @@ class TgProxyEngine(
     private val workerDomain: String = "",
     private val port: Int = 1443,
 ) {
+    @Volatile private var lastCfDomain: String? = null
+
     @Volatile var running: Boolean = false
         private set
 
@@ -164,6 +166,23 @@ class TgProxyEngine(
                     Log.i(TAG, "[$label] CF worker connected for DC$dc")
                 } catch (e: Exception) {
                     Log.w(TAG, "[$label] CF worker failed: ${e.message}")
+                }
+            }
+
+            // Запасной путь: общий пул CF-доменов (как CF proxy в tg-ws-proxy 1.12).
+            // Сначала последний сработавший домен, потом остальные.
+            if (ws == null) {
+                val pool = (listOfNotNull(lastCfDomain) + TgProto.CF_PROXY_DOMAINS).distinct()
+                for (base in pool.take(8)) {
+                    val host = "kws$dc.$base"
+                    try {
+                        ws = RawWebSocket.connect(host, host, path = "/apiws", timeoutMs = 6000)
+                        lastCfDomain = base
+                        Log.i(TAG, "[$label] CF pool connected DC$dc via $base")
+                        break
+                    } catch (e: Exception) {
+                        Log.w(TAG, "[$label] CF pool $base: ${e.message}")
+                    }
                 }
             }
 
