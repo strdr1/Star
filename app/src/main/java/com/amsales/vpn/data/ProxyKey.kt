@@ -170,7 +170,9 @@ data class ProxyKey(
                         obfs = q["obfs"].orEmpty(), obfsPassword = q["obfs-password"].orEmpty(),
                         alpn = splitList(q["alpn"]),
                         // The wrapper needs an IPv4 address, not a name.
-                        rawtun = isTrue(q["rawtun"]) && IPV4.matches(p.host),
+                        // rawtun=1 or a protocol list (rawtun=200, rawtun=150-160 — PC keys): Android can
+                        // only do UDP-Lite (136) without root, and the server always listens on 136 too.
+                        rawtun = (isTrue(q["rawtun"]) || RAWTUN_PROTOS.matches(q["rawtun"].orEmpty())) && IPV4.matches(p.host),
                     ).takeIf { it.password.isNotEmpty() }
                 }
                 "tuic" -> ProxyKey(
@@ -244,6 +246,7 @@ data class ProxyKey(
             else -> t
         }
 
+        private val RAWTUN_PROTOS = Regex("""^\d{1,3}(-\d{1,3})?(,\d{1,3}(-\d{1,3})?)*$""")
         private val IPV4 = Regex("""\d{1,3}(\.\d{1,3}){3}""")
 
         private val SUPPORTED_TRANSPORTS = setOf("tcp", "ws", "grpc", "httpupgrade", "http", "xhttp")

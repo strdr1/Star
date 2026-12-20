@@ -12,8 +12,8 @@ android {
         applicationId = "com.strdr1.star"
         minSdk = 24       // Android 7.0 — VpnService.addDisallowedApplication работает с API 21+
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.4.4"
+        versionCode = 14
+        versionName = "1.4.5"
 
         // Собираем APK только для ARM (arm64 + armv7). На x86-эмуляторе
         // запускать смысла нет — у юзера телефоны.
